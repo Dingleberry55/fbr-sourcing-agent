@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FBR Sourcing Agent - Hiring Hub</title>
+
+    <!-- Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-Q98010P7LZ"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', 'G-Q98010P7LZ');
+        console.log('[Analytics] Google Analytics initialized with tag G-Q98010P7LZ');
+    </script>
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/chatbot.css">
+    <link rel="stylesheet" href="css/components.css">
+</head>
+
+<body>
+    <!-- API Key Setup Modal (Hidden by default) -->
+    <div id="api-key-modal" class="modal" style="display: none;">
+        <div class="modal-content api-key-setup">
+            <h2>One-Time Setup Required to Enjoy Vibe Coded Prototypes</h2>
+            <p class="modal-explanation">
+                As required by Meta guidelines, every user needs to go through this one-time flow,
+                which should be required only once for all prototypes created through the
+                <a href="http://fburl.com/vibe-code" target="_blank">Vibe Coding @ Meta (XFN-Friendly)</a> Workshop
+            </p>
+
+            <div class="important-notes">
+                <h3>Important Notes:</h3>
+                <ol>
+                    <li>An API key is essentially a way for meta servers to know that you are the one using the
+                        prototype,
+                        and this is required to enable the functionalities used in this prototype, such as meta-hosted
+                        LLMs
+                        to process the prototype logic.</li>
+                    <li>The URL provided below is an internal, Meta-only service approved for company-wide use,
+                        regardless of your organization or function.</li>
+                </ol>
+            </div>
+
+            <div class="setup-instructions">
+                <h3>Setup Instructions:</h3>
+                <ul>
+                    <li><strong>Step 0:</strong> If never done before, go to
+                        <a href="https://wearables-ape.io/consent" target="_blank">https://wearables-ape.io/consent</a>
+                        and sign the consent form
+                    </li>
+                    <li><strong>Step 1:</strong> Go to
+                        <a href="https://wearables-ape.io/settings/api-keys"
+                            target="_blank">https://wearables-ape.io/settings/api-keys</a>
+                    </li>
+                    <li><strong>Step 2:</strong> Press the "New API Key" button, and copy the API key
+                        <em>(long string of letters/numbers)</em>
+                    </li>
+                    <li><strong>Step 3:</strong> Paste your new API key into the field below and click "Save".</li>
+                </ul>
+            </div>
+
+            <div class="api-key-input-section">
+                <input type="text" id="api-key-input" placeholder="Paste your API key here" />
+                <button id="save-api-key-btn" class="primary-button">Save</button>
+            </div>
+
+            <div id="api-key-message" class="message"></div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" style="display: none;">
+        <!-- Top Navigation Bar -->
+        <header class="top-nav">
+            <div class="nav-left">
+                <div class="logo">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <circle cx="16" cy="16" r="16" fill="#1877F2" />
+                        <path
+                            d="M18 24V16H21L21.5 12H18V10C18 9 18.5 8 20 8H21.5V4.5C21.5 4.5 20 4 18.5 4C15.5 4 14 5.5 14 9V12H11V16H14V24H18Z"
+                            fill="white" />
+                    </svg>
+                    <span class="app-title">Hiring Hub</span>
+                </div>
+                <div class="role-info">
+                    <span id="role-name">All Candidates</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <div class="user-profile" id="user-profile">
+                    <div class="user-info" style="text-align: right; margin-right: 12px;">
+                        <div id="user-name" style="font-size: 14px; font-weight: 600; color: var(--text-primary);">
+                            Loading...</div>
+                        <div id="user-title" style="font-size: 12px; color: var(--text-secondary);">...</div>
+                    </div>
+                    <div class="avatar">
+                        <img id="user-avatar" src="https://picsum.photos/40?random=user" alt="User Avatar">
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <div class="main-content">
+            <!-- Left Sidebar - Candidate List -->
+            <aside class="sidebar">
+                <div class="sidebar-header">
+                    <div class="role-title" id="role-title">AI Server Engineer - BigBox</div>
+                    <h2>Candidates</h2>
+                    <div class="candidate-count">
+                        <span id="total-candidates">0</span> Total
+                    </div>
+                    <button class="import-candidates-btn" id="import-candidates-btn">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="margin-right: 6px;">
+                            <path d="M8 2V10M8 10L5 7M8 10L11 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M2 10V13C2 13.5523 2.44772 14 3 14H13C13.5523 14 14 13.5523 14 13V10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                        </svg>
+                        Import CSV
+                    </button>
+                    <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                </div>
+
+                <!-- Filter Controls -->
+                <div class="filter-section">
+                    <h3>Filter by Status</h3>
+                    <div class="filter-options">
+                        <label class="filter-checkbox">
+                            <input type="checkbox" id="filter-all" checked>
+                            <span>All Candidates</span>
+                            <span class="count" id="count-all">0</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" id="filter-qualified">
+                            <span>✅ Qualified</span>
+                            <span class="count" id="count-qualified">0</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" id="filter-pending">
+                            <span>⚠️ Pending Review</span>
+                            <span class="count" id="count-pending">0</span>
+                        </label>
+                        <label class="filter-checkbox">
+                            <input type="checkbox" id="filter-not-qualified">
+                            <span>❌ Not Qualified</span>
+                            <span class="count" id="count-not-qualified">0</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Bulk Actions -->
+                <div class="bulk-actions" id="bulk-actions" style="display: none;">
+                    <div class="bulk-actions-header">
+                        <span id="bulk-selection-count">0 selected</span>
+                        <button class="bulk-clear-btn" id="bulk-clear-btn">Clear Selection</button>
+                    </div>
+                    <button class="bulk-action-btn danger" id="bulk-reject-btn">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="margin-right: 6px;">
+                            <path d="M12 4L4 12M4 4L12 12" stroke="currentColor" stroke-width="2"
+                                stroke-linecap="round" />
+                        </svg>
+                        Bulk Reject
+                    </button>
+                    <button class="bulk-action-btn" id="bulk-share-btn">Share Reviews</button>
+                    <button class="bulk-action-btn" id="bulk-export-btn">Export List</button>
+                </div>
+
+                <!-- Candidate List -->
+                <div class="candidate-list" id="candidate-list">
+                    <!-- Candidates will be dynamically inserted here -->
+                </div>
+            </aside>
+
+            <!-- Main Panel - Candidate Details -->
+            <main class="main-panel">
+                <div class="empty-state" id="empty-state">
+                    <div class="empty-icon">
+                        <svg width="120" height="120" viewBox="0 0 120 120" fill="none">
+                            <circle cx="60" cy="60" r="50" stroke="#E4E6EB" stroke-width="2" />
+                            <path
+                                d="M45 55C45 52.2386 47.2386 50 50 50H70C72.7614 50 75 52.2386 75 55V75C75 77.7614 72.7614 80 70 80H50C47.2386 80 45 77.7614 45 75V55Z"
+                                stroke="#E4E6EB" stroke-width="2" />
+                            <circle cx="55" cy="60" r="3" fill="#E4E6EB" />
+                            <circle cx="65" cy="60" r="3" fill="#E4E6EB" />
+                            <path d="M55 70C55 70 57.5 72 60 72C62.5 72 65 70 65 70" stroke="#E4E6EB" stroke-width="2"
+                                stroke-linecap="round" />
+                        </svg>
+                    </div>
+                    <h2>Select a candidate to view details</h2>
+                    <p>Choose a candidate from the list to see their profile, resume, and AI evaluation</p>
+                </div>
+
+                <div class="candidate-detail" id="candidate-detail" style="display: none;">
+                    <!-- Candidate details will be dynamically inserted here -->
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Chatbot Overlay -->
+    <div id="chatbot-container" class="chatbot-container" style="display: none;">
+        <div class="chatbot-header">
+            <div class="chatbot-title">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                    <path
+                        d="M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM13 17H11V15H13V17ZM13 13H11V7H13V13Z"
+                        fill="currentColor" />
+                </svg>
+                <span>AI Sourcing Assistant</span>
+            </div>
+            <button class="chatbot-close" id="chatbot-close">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+                    <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                </svg>
+            </button>
+        </div>
+        <div class="chatbot-body" id="chatbot-body">
+            <div class="chatbot-message bot">
+                <div class="message-content">
+                    <p>Hi! I'm your AI Sourcing Assistant. I'll help you filter candidates based on your requirements.
+                    </p>
+                    <p>Please provide:</p>
+                    <ul>
+                        <li><strong>Must Have:</strong> Essential qualifications (deal-breakers)</li>
+                        <li><strong>Nice to Have:</strong> Preferred qualifications (bonus points)</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="chatbot-input-section">
+            <div class="input-group">
+                <label for="must-have-input">Must Have Requirements:</label>
+                <textarea id="must-have-input"
+                    placeholder="e.g., 5+ years Python, ML experience, PhD in Computer Science"></textarea>
+            </div>
+            <div class="input-group">
+                <label for="nice-to-have-input">Nice to Have Requirements:</label>
+                <textarea id="nice-to-have-input"
+                    placeholder="e.g., Published research, startup experience, Spark/Hadoop"></textarea>
+            </div>
+            <button class="chatbot-submit" id="chatbot-submit">Filter Candidates</button>
+        </div>
+    </div>
+
+    <!-- Floating Chatbot Button -->
+    <button class="chatbot-fab" id="chatbot-fab" style="display: none;">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path
+                d="M20 2H4C2.9 2 2 2.9 2 4V22L6 18H20C21.1 18 22 17.1 22 16V4C22 2.9 21.1 2 20 2ZM20 16H6L4 18V4H20V16Z"
+                fill="white" />
+            <circle cx="8" cy="10" r="1.5" fill="white" />
+            <circle cx="12" cy="10" r="1.5" fill="white" />
+            <circle cx="16" cy="10" r="1.5" fill="white" />
+        </svg>
+        <span class="fab-label">AI Assistant</span>
+    </button>
+
+    <!-- FBR Profile Overlay -->
+    <div id="fbr-profile-overlay" class="fbr-overlay" style="display: none;">
+        <div class="fbr-overlay-backdrop" id="fbr-overlay-backdrop"></div>
+        <div class="fbr-overlay-content">
+            <div class="fbr-overlay-header">
+                <h3 id="fbr-overlay-title">FBR Profile</h3>
+                <button class="fbr-overlay-close" id="fbr-overlay-close">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                        <path d="M18 6L6 18M6 6L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                    </svg>
+                </button>
+            </div>
+            <div class="fbr-overlay-body">
+                <iframe id="fbr-profile-iframe" src="" frameborder="0"></iframe>
+            </div>
+        </div>
+    </div>
+
+    <!-- Share Resume Review Modal -->
+    <div id="share-review-modal" class="modal" style="display: none;">
+        <div class="modal-content share-review-modal">
+            <h2>Share Resume Review</h2>
+            <p class="modal-explanation">
+                Share this resume review link with hiring managers. They can view your evaluation and feedback.
+            </p>
+
+            <div class="review-link-section">
+                <label for="review-link-input">Resume Review Link:</label>
+                <div class="link-input-wrapper">
+                    <input type="text" id="review-link-input" readonly value="" />
+                    <button id="copy-link-btn" class="copy-btn">
+                        <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                            <path
+                                d="M10.5 2.5H3.5C2.94772 2.5 2.5 2.94772 2.5 3.5V10.5C2.5 11.0523 2.94772 11.5 3.5 11.5H10.5C11.0523 11.5 11.5 11.0523 11.5 10.5V3.5C11.5 2.94772 11.0523 2.5 10.5 2.5Z"
+                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                            <path
+                                d="M5.5 4.5H12.5C13.0523 4.5 13.5 4.94772 13.5 5.5V12.5C13.5 13.0523 13.0523 13.5 12.5 13.5H5.5"
+                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                stroke-linejoin="round" />
+                        </svg>
+                        Copy
+                    </button>
+                </div>
+                <p class="link-helper-text" id="copy-status">Click "Copy" to copy the link to your clipboard</p>
+            </div>
+
+            <div class="modal-actions">
+                <button id="open-review-btn" class="primary-button">Open Resume Review</button>
+                <button id="close-share-modal-btn" class="secondary-button">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Files -->
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/ai-filter.js"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="js/candidates.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

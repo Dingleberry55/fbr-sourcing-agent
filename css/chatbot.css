@@ -1,0 +1,309 @@
+/* ================================
+   Chatbot Floating Action Button
+   ================================ */
+
+.chatbot-fab {
+    position: fixed;
+    bottom: var(--spacing-xl);
+    right: var(--spacing-xl);
+    width: 64px;
+    height: 64px;
+    background-color: var(--primary-blue);
+    color: var(--text-on-primary);
+    border-radius: 50%;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    transition: all var(--transition-base);
+}
+
+.chatbot-fab:hover {
+    background-color: var(--primary-blue-hover);
+    transform: scale(1.1);
+    box-shadow: var(--shadow-xl);
+}
+
+.chatbot-fab:active {
+    transform: scale(1.05);
+}
+
+.fab-label {
+    position: absolute;
+    right: 76px;
+    white-space: nowrap;
+    background-color: var(--text-primary);
+    color: var(--text-on-primary);
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-base);
+}
+
+.chatbot-fab:hover .fab-label {
+    opacity: 1;
+}
+
+/* ================================
+   Chatbot Container (Overlay)
+   ================================ */
+
+.chatbot-container {
+    position: fixed;
+    bottom: var(--spacing-xl);
+    right: var(--spacing-xl);
+    width: 420px;
+    height: 600px;
+    background-color: var(--bg-primary);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    display: flex;
+    flex-direction: column;
+    z-index: 1001;
+    overflow: hidden;
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* ================================
+   Chatbot Header
+   ================================ */
+
+.chatbot-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--spacing-md) var(--spacing-lg);
+    background-color: var(--primary-blue);
+    color: var(--text-on-primary);
+    flex-shrink: 0;
+}
+
+.chatbot-title {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+}
+
+.chatbot-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    color: var(--text-on-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color var(--transition-fast);
+}
+
+.chatbot-close:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+/* ================================
+   Chatbot Body (Messages)
+   ================================ */
+
+.chatbot-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--spacing-lg);
+    background-color: var(--bg-secondary);
+}
+
+.chatbot-message {
+    margin-bottom: var(--spacing-lg);
+    display: flex;
+    flex-direction: column;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.chatbot-message.bot {
+    align-items: flex-start;
+}
+
+.chatbot-message.user {
+    align-items: flex-end;
+}
+
+.message-content {
+    max-width: 85%;
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+}
+
+.chatbot-message.bot .message-content {
+    background-color: var(--bg-primary);
+    border: 1px solid var(--border-light);
+}
+
+.chatbot-message.user .message-content {
+    background-color: var(--primary-blue);
+    color: var(--text-on-primary);
+}
+
+.message-content p {
+    margin-bottom: var(--spacing-sm);
+}
+
+.message-content p:last-child {
+    margin-bottom: 0;
+}
+
+.message-content ul, .message-content ol {
+    margin-left: var(--spacing-lg);
+    margin-bottom: var(--spacing-sm);
+}
+
+.message-content li {
+    margin-bottom: var(--spacing-xs);
+}
+
+.message-content strong {
+    font-weight: var(--font-weight-semibold);
+}
+
+.message-timestamp {
+    font-size: var(--font-size-xs);
+    color: var(--text-tertiary);
+    margin-top: var(--spacing-xs);
+}
+
+/* ================================
+   Chatbot Input Section
+   ================================ */
+
+.chatbot-input-section {
+    padding: var(--spacing-lg);
+    background-color: var(--bg-primary);
+    border-top: 1px solid var(--border-light);
+    flex-shrink: 0;
+}
+
+.input-group {
+    margin-bottom: var(--spacing-md);
+}
+
+.input-group:last-of-type {
+    margin-bottom: var(--spacing-lg);
+}
+
+.input-group label {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--text-primary);
+    margin-bottom: var(--spacing-xs);
+}
+
+.input-group textarea {
+    width: 100%;
+    min-height: 60px;
+    max-height: 120px;
+    padding: var(--spacing-sm);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    resize: vertical;
+    transition: border-color var(--transition-fast);
+}
+
+.input-group textarea:focus {
+    border-color: var(--primary-blue);
+}
+
+.chatbot-submit {
+    width: 100%;
+    padding: var(--spacing-md);
+    background-color: var(--primary-blue);
+    color: var(--text-on-primary);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    transition: background-color var(--transition-fast);
+}
+
+.chatbot-submit:hover {
+    background-color: var(--primary-blue-hover);
+}
+
+.chatbot-submit:active {
+    background-color: var(--primary-blue-dark);
+}
+
+.chatbot-submit:disabled {
+    background-color: var(--bg-tertiary);
+    color: var(--text-tertiary);
+    cursor: not-allowed;
+}
+
+/* ================================
+   Processing State
+   ================================ */
+
+.processing-message {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-md);
+    background-color: var(--info-bg);
+    border: 1px solid var(--info);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    color: var(--info);
+    margin-bottom: var(--spacing-lg);
+}
+
+.processing-spinner {
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--info-bg);
+    border-top-color: var(--info);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 6px;
+    background-color: var(--bg-tertiary);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: var(--spacing-sm);
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: var(--primary-blue);
+    border-radius: 3px;
+    transition: width var(--transition-base);
+}
