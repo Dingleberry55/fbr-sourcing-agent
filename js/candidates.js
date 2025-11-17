@@ -18,32 +18,15 @@ function getFBRProfileURL(candidateId) {
 }
 
 /**
- * Open FBR profile in overlay
+ * Open FBR profile in new tab
  * @param {string} candidateId - Candidate ID
  */
 function openFBRProfile(candidateId) {
-    const candidate = getCandidateById(candidateId);
     const url = getFBRProfileURL(candidateId);
-    console.log('[Candidates] Opening FBR profile overlay:', url);
+    console.log('[Candidates] Opening FBR profile in new tab:', url);
 
-    // Get overlay elements
-    const overlay = document.getElementById('fbr-profile-overlay');
-    const iframe = document.getElementById('fbr-profile-iframe');
-    const title = document.getElementById('fbr-overlay-title');
-
-    if (!overlay || !iframe || !title) {
-        console.error('[Candidates] FBR overlay elements not found');
-        return;
-    }
-
-    // Set title and iframe source
-    title.textContent = `FBR Profile - ${candidate?.name || 'Candidate'}`;
-    iframe.src = url;
-
-    // Show overlay
-    overlay.style.display = 'flex';
-
-    console.log('[Candidates] FBR profile overlay opened');
+    // Open in new tab (Meta's security prevents iframe embedding)
+    window.open(url, '_blank');
 }
 
 /**
